@@ -1,0 +1,13 @@
+{
+  "name": "Sougata Sir's Edutorial: Invoice Studio",
+  "short_name": "Edutorial",
+  "start_url": "./index.html#/new",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7f0",
+  "theme_color": "#23130c",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

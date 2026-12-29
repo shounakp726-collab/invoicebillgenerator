@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Invoice Studio | Sougata Sir's Edutorial</title>
+  <meta name="theme-color" content="#23130c">
+  <meta name="apple-mobile-web-app-title" content="Edutorial">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/receipt.css">
+</head>
+<body data-view="studio">
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8M8 9h2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3 2.5 11.5H5V21h5v-6h4v6h5v-9.500h2.500z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.100 9a3 3 0 0 1 5.800 1c0 2-3 2.500-3 4M12 17.500v.01"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 0 1-4 0v-.09a1.650 1.650 0 0 0-2.910-1.080l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.650 1.650 0 0 0 3.090 14H3a2 2 0 0 1 0-4h.09a1.650 1.650 0 0 0 1.170-2.800l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.650 1.650 0 0 0 10 3.090V3a2 2 0 0 1 4 0v.09a1.650 1.650 0 0 0 2.800 1.170l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.650 1.650 0 0 0 20.910 10H21a2 2 0 0 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 4 1.500 9.500 12 15l10.500-5.500zM6 12v5c3.500 2.700 8.500 2.700 12 0v-5M22.500 9.500V15"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.500"/><path d="M4.500 21c0-4 3.400-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.500 7-6.500s7 2.500 7 6.500M16 4.200a4 4 0 0 1 0 7.600M18.500 15c2.200.9 3.500 3 3.500 6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 13l10 5 10-5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M21 16.500v3a2 2 0 0 1-2.200 2A18 18 0 0 1 2.500 5.200 2 2 0 0 1 4.500 3h3a1.500 1.500 0 0 1 1.500 1.300l.6 3a1.500 1.500 0 0 1-.4 1.400L7.900 10a14 14 0 0 0 6.100 6.100l1.300-1.300a1.500 1.500 0 0 1 1.400-.4l3 .6a1.500 1.500 0 0 1 1.300 1.500z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.500" y="4.500" width="19" height="15" rx="2"/><path d="m3 6.500 9 6.500 9-6.500"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="17" rx="2"/><path d="M16 2.500v4M8 2.500v4M3 10h18"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7.500-7 7.500-12.500a7.500 7.500 0 0 0-15 0C4.500 15 12 22 12 22z"/><circle cx="12" cy="9.500" r="2.700"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 4.500 7 4 2 4v15c5 0 8 .5 10 2.500 2-2 5-2.500 10-2.500V4c-5 0-8 .5-10 2.500zm0 0v15"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1.500 1.500 0 0 1 1.500-1.500h5A1.500 1.500 0 0 1 16 4v2M5.500 6l1 14A1.500 1.500 0 0 0 8 21.500h8a1.500 1.500 0 0 0 1.500-1.500l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4.500" width="20" height="15" rx="2"/><path d="M2 9.500h20M6 15h4"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.500 2.500H4A1.500 1.500 0 0 0 2.500 4v8.500l9 9 10-10zM7.500 7.500v.01"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="5.500" rx="7.500" ry="3"/><path d="M4.500 5.500v13c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3v-13M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12.500M6.500 10.500 12 16l5.500-5.500M3.500 20.500h17"/></symbol>
+    <symbol id="i-ul" viewBox="0 0 24 24"><path d="M12 16V3.500M6.500 9 12 3.500 17.500 9M3.500 20.500h17"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3 21l1.400-4.700A9 9 0 1 1 7.800 19.700zM8.500 8.200c-.4 2.600 3.700 6.900 6.800 7.200l1.200-1.600-2.300-1.300-1 .9c-1-.4-2-1.400-2.500-2.500l.9-1-1.100-2.200z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6.500 9V2.500h11V9M6.500 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2.500M6.500 14h11v7.500h-11z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.500 20.500-4.500-4.500"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <header class="brandbar">
+    <img data-logo alt="" width="93" height="96">
+    <div class="brandbar-text">
+      <span class="brand-pre">Sougata Sir's</span>
+      <span class="brand-name">Edutorial</span>
+      <span class="brand-tag">English &amp; Social Science Tuition Centre</span>
+    </div>
+  </header>
+
+  <nav class="toolbar" aria-label="Main">
+    <div class="toolbar-left">
+      <span class="toolbar-title"><svg class="i"><use href="#i-file"/></svg>Invoice Studio</span>
+      <span class="crumbs"><svg class="i crumb-home"><use href="#i-home"/></svg><span>Fee Management</span><svg class="i sm"><use href="#i-chev"/></svg><strong id="crumb">New Invoice</strong></span>
+    </div>
+    <div class="toolbar-right">
+      <a class="pill" href="#/new" id="navNew"><svg class="i navi"><use href="#i-plus"/></svg>New Invoice</a>
+      <a class="pill" href="#/dashboard" id="navDash"><svg class="i navi"><use href="#i-home"/></svg>Dashboard</a>
+      <button class="pill" type="button" id="btnHelp"><svg class="i"><use href="#i-help"/></svg>Help</button>
+      <button class="pill ghost" type="button" id="btnSettings"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+    </div>
+  </nav>
+
+  <!-- Invoice form + live preview -->
+  <main id="studio" class="studio">
+    <form id="invForm" class="form" novalidate autocomplete="off">
+      <fieldset class="typeswitch">
+        <legend class="vh">Bill type</legend>
+        <label><input type="radio" name="type" value="monthly" checked><span><b>Monthly Fees</b><small>Collect fees month by month</small></span></label>
+        <label><input type="radio" name="type" value="admission"><span><b>New Admission</b><small id="tokenNote">50% token confirms the seat</small></span></label>
+      </fieldset>
+
+      <section class="card">
+        <h2 class="card-head"><svg class="i"><use href="#i-cap"/></svg>Student Information</h2>
+        <div class="card-body grid2">
+          <div class="field" data-field="name">
+            <label for="fName">Student Name <em>*</em></label>
+            <div class="control"><svg class="i"><use href="#i-user"/></svg><input class="input" id="fName" name="name" placeholder="Type or pick a student" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list"></div>
+            <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+          </div>
+          <div class="field half" data-field="class">
+            <label for="fClass">Class <em>*</em></label>
+            <div class="control select"><svg class="i"><use href="#i-cap"/></svg><select class="input" id="fClass" name="class"></select><svg class="i caret"><use href="#i-down"/></svg></div>
+          </div>
+          <div class="field half" data-field="board">
+            <label for="fBoard">Board <span class="opt">(Optional)</span></label>
+            <div class="control select"><svg class="i"><use href="#i-layers"/></svg><select class="input" id="fBoard" name="board"></select><svg class="i caret"><use href="#i-down"/></svg></div>
+          </div>
+          <div class="field" data-field="guardian">
+            <label for="fGuardian">Guardian's Name <span class="opt">(Optional)</span></label>
+            <div class="control"><svg class="i"><use href="#i-users"/></svg><input class="input" id="fGuardian" name="guardian" placeholder="e.g. Riya Sen"></div>
+          </div>
+          <div class="field" data-field="phone">
+            <label for="fPhone">Contact No. <span class="opt">(Optional)</span></label>
+            <div class="control"><svg class="i"><use href="#i-phone"/></svg><input class="input" id="fPhone" name="phone" type="tel" inputmode="tel" placeholder="10-digit number"></div>
+          </div>
+          <div class="field" data-field="email">
+            <label for="fEmail">Email <span class="opt">(Optional)</span></label>
+            <div class="control"><svg class="i"><use href="#i-mail"/></svg><input class="input" id="fEmail" name="email" type="email" placeholder="name@example.com"></div>
+          </div>
+          <p class="hint span2" id="studentHint" hidden></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head"><svg class="i"><use href="#i-file"/></svg>Invoice Details</h2>
+        <div class="card-body grid2">
+          <div class="field" data-field="no">
+            <label for="fNo">Invoice No. <em>*</em></label>
+            <div class="control"><svg class="i"><use href="#i-hash"/></svg><input class="input" id="fNo" name="no"></div>
+          </div>
+          <div class="field half" data-field="date">
+            <label for="fDate">Invoice Date <em>*</em></label>
+            <div class="control"><svg class="i"><use href="#i-cal"/></svg><input class="input" id="fDate" name="date" type="date"></div>
+          </div>
+          <div class="field half" data-field="due">
+            <label for="fDue">Due Date <em>*</em></label>
+            <div class="control"><svg class="i"><use href="#i-cal"/></svg><input class="input" id="fDue" name="due" type="date"></div>
+          </div>
+          <div class="field" data-field="branch">
+            <label for="fBranch">Branch / Location <em>*</em></label>
+            <div class="control select"><svg class="i"><use href="#i-pin"/></svg><select class="input" id="fBranch" name="branch"></select><svg class="i caret"><use href="#i-down"/></svg></div>
+          </div>
+          <p class="hint span2" id="lastIssued"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head"><svg class="i"><use href="#i-book"/></svg>Fee Particulars</h2>
+        <div class="card-body">
+          <div class="rows-head" aria-hidden="true"><span>Subject / Course</span><span class="num" id="feeHead">Monthly Fee (₹)</span><span>Month</span><span class="num">Amount (₹)</span><span></span></div>
+          <div id="rows"></div>
+          <button class="btn-add" type="button" id="btnAddRow"><svg class="i"><use href="#i-plus"/></svg>Add Another Subject</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head"><svg class="i"><use href="#i-card"/></svg>Payment &amp; Adjustments</h2>
+        <div class="card-body grid2">
+          <div class="field half" data-field="discount">
+            <label for="fDiscount">Discount (%)</label>
+            <div class="control"><svg class="i"><use href="#i-tag"/></svg><input class="input" id="fDiscount" name="discount" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field half" data-field="paid">
+            <label for="fPaid">Amount Already Paid (₹)</label>
+            <div class="control"><svg class="i"><use href="#i-coins"/></svg><input class="input" id="fPaid" name="paid" inputmode="numeric" placeholder="0"></div>
+          </div>
+          <div class="quick span2" role="group" aria-label="Fill amount paid">
+            <button type="button" class="chip" data-pay="none">Not paid</button>
+            <button type="button" class="chip" data-pay="token" id="chipToken">50% token</button>
+            <button type="button" class="chip" data-pay="full">Full amount</button>
+          </div>
+          <div class="docbox span2" id="docbox" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <p class="error form-error" id="formError" role="alert"></p>
+      <div class="actions">
+        <div class="sum"><b id="sumAmt"></b><small id="sumText"></small></div>
+        <a class="btn view-btn" href="#/bill"><svg class="i"><use href="#i-eye"/></svg>View</a>
+        <button class="btn btn-gold" type="submit"><svg class="i"><use href="#i-file"/></svg><span id="btnGenText">Generate Invoice</span></button>
+        <button class="btn btn-wa wide" type="button" data-do="wa"><svg class="i"><use href="#i-wa"/></svg>WhatsApp</button>
+        <button class="btn wide" type="button" data-do="pdf"><svg class="i"><use href="#i-dl"/></svg><span>PDF</span></button>
+        <button class="btn wide" type="button" data-do="print"><svg class="i"><use href="#i-print"/></svg>Print</button>
+      </div>
+    </form>
+
+    <section class="preview" aria-label="Receipt preview">
+      <div class="bill-top"><a class="btn btn-sm" href="#/new"><svg class="i"><use href="#i-left"/></svg>Edit</a><button type="button" class="btn btn-sm" id="btnZoom" aria-pressed="false">Zoom in</button></div>
+      <div class="sheet" id="sheet"><div id="receipt"></div></div>
+      <div class="bill-actions">
+        <button class="btn btn-wa" type="button" data-do="wa"><svg class="i"><use href="#i-wa"/></svg>WhatsApp</button>
+        <button class="btn" type="button" data-do="pdf"><svg class="i"><use href="#i-dl"/></svg><span>PDF</span></button>
+        <button class="btn" type="button" data-do="print"><svg class="i"><use href="#i-print"/></svg>Print</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="dashboard" class="dashboard" hidden></main>
+</div>
+
+<dialog id="dlg" class="dlg"></dialog>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="printRoot"></div>
+
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/receipt.js"></script>
+<script src="js/share.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

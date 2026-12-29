@@ -1,0 +1,5 @@
+# Student and fee records must never be uploaded
+*.xlsx
+*.pdf
+
+.claude/

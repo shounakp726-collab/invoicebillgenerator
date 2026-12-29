@@ -1,0 +1,83 @@
+/* The printed page: 794 x 1123 px is A4 at 96 dpi. The same markup is used for preview, print and PDF.
+   Keep to simple CSS here (hex colours, no color-mix or filters): html2canvas has to read it. */
+.rc { width: 794px; min-height: 1123px; display: flex; flex-direction: column; background: #fff; color: #2b1810; font: 400 12px/1.5 Inter, "Segoe UI", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rc * { box-sizing: border-box; }
+.rc p, .rc h1, .rc h2 { margin: 0; }
+.rc-head { background: #2b1810; color: #fff; border-bottom: 4px solid #c98a1b; padding: 34px 37px 30px; display: flex; align-items: center; justify-content: space-between; min-height: 204px; }
+.rc-title { width: 270px; }
+.rc-title h1 { font: 800 50px/1.04 "Playfair Display", Georgia, serif; }
+.rc-kicker { color: #dba03a; font-size: 9px; font-weight: 600; letter-spacing: 1.6px; line-height: 1.5; text-transform: uppercase; margin-top: 10px !important; }
+.rc-brand { display: flex; align-items: center; }
+.rc-brand > div { text-align: right; margin-right: 17px; }
+.rc-brand img { width: 84px; height: 87px; object-fit: contain; }
+.rc-pre { color: #dba03a; font-size: 10px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; }
+.rc-name { font: 800 27px/1.2 "Playfair Display", Georgia, serif; text-transform: uppercase; }
+.rc-tag { font: italic 600 11.500px/1.5 "Playfair Display", Georgia, serif; color: #f3dfb4; }
+.rc-branches { font-size: 11px; font-weight: 600; margin-top: 4px !important; }
+.rc-contact { font-size: 11px; color: #e3d8d0; }
+.rc-body { flex: 1; display: flex; flex-direction: column; padding: 27px 36px 24px; }
+
+.rc-cards { display: flex; }
+.rc-box { flex: 1 1 0; min-width: 0; border: 1px solid #e6dccb; background: #fffdf9; border-radius: 11px; padding: 14px 16px; margin-right: 14px; min-height: 176px; }
+.rc-box:first-child { flex-grow: 1.15; }
+.rc-box:last-child { margin-right: 0; border-color: #c98a1b; background: #fbf7f0; }
+.rc-label { color: #94600c; font-size: 9.500px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; }
+.rc-student { font: 700 17px/1.3 "Playfair Display", Georgia, serif; margin: 8px 0 6px !important; overflow-wrap: anywhere; }
+.rc-kv { display: flex; justify-content: space-between; padding: 2px 0; }
+.rc-kv span { color: #6d5d52; margin-right: 10px; white-space: nowrap; }
+.rc-kv b { font-weight: 600; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.rc-status { display: inline-block; margin: 8px 0 7px; border-radius: 20px; padding: 2px 10px; font-size: 10px; line-height: 16px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.rc .good { background: #ddf2e2; color: #1b7a38; }
+.rc .warn { background: #fdecc8; color: #7a4d00; }
+.rc .bad { background: #fbe4e1; color: #b3261e; }
+.rc-sub { color: #6d5d52; font-size: 9.500px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.rc-paid { font-size: 18px; line-height: 1.3; font-weight: 600; margin-bottom: 4px !important; }
+.rc-due { font-size: 26px; line-height: 1.2; font-weight: 700; color: #b3261e; }
+.rc-due.zero { color: #1b7a38; }
+.rc-line { font-size: 10.500px; font-weight: 500; line-height: 1.4; margin-top: 5px !important; }
+
+.rc-seatline { font: 700 17px/1.3 "Playfair Display", Georgia, serif; color: #14602b; margin-top: 8px !important; }
+.rc-line.ok { color: #1b7a38; }
+
+.rc-seat { display: flex; align-items: center; margin-top: 20px; border: 1px solid #9ed3ab; background: #eef9f0; border-radius: 11px; padding: 14px 18px; }
+.rc-seat svg { flex: none; width: 38px; height: 38px; margin-right: 15px; }
+.rc-seat h2 { font: 700 19px/1.3 "Playfair Display", Georgia, serif; color: #14602b; }
+.rc-seat p { color: #31503a; }
+.rc-seat.wait { border-color: #e5c27a; background: #fffaf0; }
+.rc-seat.wait h2 { color: #7a4d00; }
+.rc-seat.wait p { color: #5b4636; }
+
+.rc-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 22px; border: 1px solid #e6dccb; border-radius: 9px; overflow: hidden; }
+.rc-table thead tr { background: #2b1810; }
+.rc-table th { background: #2b1810; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 9px 12px; }
+.rc-table td { padding: 9px 12px; border-top: 1px solid #efe7da; color: #4c3a30; vertical-align: top; }
+.rc-table tbody tr:first-child td { border-top: 0; }
+.rc-table .c { text-align: center; width: 54px; }
+.rc-table .r { text-align: right; white-space: nowrap; }
+.rc-table td b { font-weight: 600; color: #2b1810; }
+.rc-chip { display: inline-block; margin-left: 6px; border-radius: 20px; padding: 0 8px; font-size: 8.500px; line-height: 14px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; background: #2b1810; color: #fff; }
+.rc-chip.warn { background: #fdecc8; color: #7a4d00; }
+.rc-chip.bad { background: #fbe4e1; color: #b3261e; }
+
+.rc-lower { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 18px; }
+.rc-words { width: 390px; }
+.rc-quote { border-left: 2px solid #c98a1b; padding: 5px 0 5px 15px; }
+.rc-quote p:last-child { font: italic 600 14px/1.45 "Playfair Display", Georgia, serif; margin-top: 4px; }
+.rc-note { color: #6d5d52; margin-top: 14px !important; }
+.rc-totals { width: 280px; border: 1px solid #e6dccb; border-radius: 11px; overflow: hidden; }
+.rc-totals div { display: flex; justify-content: space-between; align-items: center; padding: 9px 16px; border-bottom: 1px solid #efe7da; }
+.rc-totals span { color: #6d5d52; }
+.rc-totals b { font-weight: 600; }
+.rc-totals div:last-child { background: #2b1810; border: 0; padding: 10px 16px; }
+.rc-totals div:last-child span { color: #fff; font-weight: 700; }
+.rc-totals div:last-child b { color: #eab13f; font-size: 18px; font-weight: 700; }
+
+.rc-foot { margin-top: auto; padding-top: 30px; display: flex; justify-content: space-between; align-items: flex-end; }
+.rc-thanks { width: 440px; color: #6d5d52; font-size: 11px; }
+.rc-thanks h2 { font: 700 19px/1.4 "Playfair Display", Georgia, serif; color: #2b1810; margin-bottom: 3px; }
+.rc-sign { width: 240px; text-align: center; font-size: 10.500px; }
+.rc-sign .sig { font: 400 38px/1.25 "Great Vibes", cursive; border-bottom: 1px solid #2b1810; padding-bottom: 5px; margin-bottom: 6px; white-space: nowrap; }
+.rc-bar { height: 10px; background: #2b1810; display: flex; justify-content: flex-end; }
+.rc-bar i { display: block; width: 30%; height: 10px; background: #c98a1b; }
+
+.rc.dense .rc-table td, .rc.dense .rc-table th { padding-top: 6px; padding-bottom: 6px; }
