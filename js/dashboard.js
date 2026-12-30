@@ -119,8 +119,21 @@
   function collect(id) {
     const v = store.invoice(id), t = store.totals(v);
     const history = v.payments.map(p => `<dt>Paid ${SE.fmtDate(p.date)}</dt><dd>${inr(p.amount)}</dd>`).join("");
+    // Unpaid months, each with the amount that clears everything up to it.
+    let run = 0;
+    const pay = store.byMonth(v).filter(x => x.due).map(x => ({ month: x.month, sum: run += x.due }));
     const dlg = SE.dialog("Collect payment", `<dl class="facts" style="margin:0"><dt>${esc(v.no)}</dt><dd>${esc(v.student.name)}</dd><dt>Total</dt><dd>${inr(t.net)}</dd>${history}<dt>Balance</dt><dd>${inr(t.balance)}</dd></dl>
-      <form class="grid2" novalidate><div class="field"><label for="cAmt">Amount received (₹)</label><input class="input" id="cAmt" inputmode="numeric" value="${t.balance}"></div><div class="field"><label for="cDate">Date received</label><input class="input" id="cDate" type="date" value="${SE.today()}"></div><p class="error span2" role="alert"></p><div class="dlg-foot span2"><button type="button" class="btn btn-sm" data-close>Cancel</button><button class="btn btn-sm btn-gold">Save and open receipt</button></div></form>`);
+      <form class="grid2" novalidate><div class="field span2"><label for="cFor">Paying for</label><div class="control select"><select class="input" id="cFor">${pay.map((x, i) => `<option value="${x.sum}">${pay.length > 1 ? `${i + 1} month${i ? "s" : ""}: ` : ""}${SE.fmtMonths(pay.slice(0, i + 1).map(y => y.month))} (${inr(x.sum)})</option>`).join("")}<option value="">Part payment (type the amount)</option></select>${icon("down", "caret")}</div></div><div class="field"><label for="cAmt">Amount received (₹)</label><input class="input" id="cAmt" inputmode="numeric" value="${t.balance}"></div><div class="field"><label for="cDate">Date received</label><input class="input" id="cDate" type="date" value="${SE.today()}"></div><div class="span2" id="cSplit" aria-live="polite"></div><p class="error span2" role="alert"></p><div class="dlg-foot span2"><button type="button" class="btn btn-sm" data-close>Cancel</button><button class="btn btn-sm btn-gold">Save and open receipt</button></div></form>`);
+    const amount = $("#cAmt"), paying = $("#cFor");
+    const after = () => {
+      const n = Math.round(SE.num(amount.value)), ok = n >= 1 && n <= t.balance;
+      $("#cSplit").innerHTML = ok ? `<p class="hint">After this payment</p>${SE.monthSplit(store.byMonth(Object.assign({}, v, { payments: v.payments.concat({ date: v.date, amount: n }) })))}` : "";
+      return n;
+    };
+    paying.oninput = () => { amount.value = paying.value; $(".error", dlg).textContent = ""; after(); if (!paying.value) amount.focus(); };
+    amount.oninput = () => { const n = after(); paying.value = pay.some(x => x.sum === n) ? String(n) : ""; };
+    paying.value = String(t.balance);
+    after();
     $("form", dlg).onsubmit = e => {
       e.preventDefault();
       const amt = Math.round(SE.num($("#cAmt").value)), date = $("#cDate").value;

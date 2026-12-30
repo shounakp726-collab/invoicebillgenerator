@@ -66,6 +66,8 @@ window.SE = window.SE || {};
   SE.fmtMonth = (m, long) => `${(long ? MONTH : MON)[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
 
   // ["2026-10","2026-11","2026-12"] -> "Oct – Dec 2026"; gaps are listed separately.
+  // Which months are paid, part paid and still due. Used on the form and when collecting.
+  SE.monthSplit = list => `<ul class="split">${list.map(x => `<li><span>${SE.fmtMonth(x.month)}</span><span class="tag ${{ paid: "good", part: "warn", due: "bad" }[x.state]}">${{ paid: "Paid", part: "Part paid", due: "Not paid" }[x.state]}</span><b>${x.due ? SE.inr(x.due) + " due" : SE.inr(x.net)}</b></li>`).join("")}</ul>`;
   SE.fmtMonths = (list, long) => {
     const ms = [...new Set(list)].sort();
     const runs = [];

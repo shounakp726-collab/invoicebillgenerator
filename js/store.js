@@ -156,6 +156,20 @@
   }
   const isPaid = c => c.net - c.paid < 0.5;
 
+  // One bill month by month, in whole rupees that add up to the bill: { month, net, paid, due, state }
+  function byMonth(inv) {
+    const t = totals(inv), sums = new Map();
+    for (const c of allocate(inv)) sums.set(c.month, (sums.get(c.month) || 0) + c.net);
+    let run = 0, before = 0;
+    return [...sums].map(([month, n]) => {
+      run += n;
+      const upto = Math.round(run), net = upto - before;
+      const paid = Math.min(net, Math.max(0, t.paid - before));
+      before = upto;
+      return { month, net, paid, due: net - paid, state: net === paid ? "paid" : paid ? "part" : "due" };
+    });
+  }
+
   function rowState(inv, row) {
     const cells = allocate(inv).filter(c => c.subject === row.subject && row.months.includes(c.month));
     if (!totals(inv).net) return "";
@@ -279,7 +293,7 @@
   const prune = db => { db.students = db.students.filter(s => db.invoices.some(v => v.studentId === s.id)); };
 
   SE.store = {
-    KEY, reload, commit, cleanInvoice, mergePayments, tokenOf, totals, status, allocate, rowState, coverage, isPaid, invoicesOf, subjectsOf, monthOf, duesOf, duesByMonth, nextNo, findStudent, saveInvoice,
+    KEY, reload, commit, cleanInvoice, mergePayments, tokenOf, totals, status, allocate, byMonth, rowState, coverage, isPaid, invoicesOf, subjectsOf, monthOf, duesOf, duesByMonth, nextNo, findStudent, saveInvoice,
     student: id => SE.db.students.find(s => s.id === id) || null,
     invoice: id => SE.db.invoices.find(v => v.id === id) || null,
     addPayment: (id, amount, date) => commit(db => { db.invoices.find(v => v.id === id).payments.push({ date, amount }); }),

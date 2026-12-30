@@ -53,7 +53,7 @@
   // ---- Live refresh: amounts, summary box, preview ----
   function refresh() {
     let inv = build();
-    if (d.payMode !== "manual") {
+    if (d.payMode !== "manual" && d.payMode !== "part") {
       const t = store.totals(inv);
       const v = d.payMode === "full" ? t.net : d.payMode === "token" ? t.token : 0;
       f.paid.value = v || "";
@@ -63,13 +63,19 @@
 
     $$(".row", form).forEach((el, i) => { $(".amount", el).textContent = (typedFee(d.rows[i]) * d.rows[i].months.length).toLocaleString("en-IN"); });
     $$("[data-pay]", form).forEach(b => {
-      const want = { none: 0, token: t.token, full: t.net }[b.dataset.pay];
-      b.setAttribute("aria-pressed", String(t.net > 0 && t.paid === want));
+      const k = b.dataset.pay, part = d.payMode === "part" || (t.paid > 0 && t.paid < t.net);
+      b.setAttribute("aria-pressed", String(t.net > 0 && (k === "part" ? part : k === "none" ? !t.paid && !part : t.paid === (k === "full" ? t.net : t.token))));
     });
+    $("#chipPart").hidden = inv.type === "admission";
     $("#chipToken").hidden = inv.type !== "admission";
     $("#chipToken").textContent = `Token paid${t.net ? " (" + inr(t.token) + ")" : ""}`;
     $('[data-pay="full"]').textContent = inv.type === "admission" && t.net ? `Full fee (${inr(t.net)})` : "Full amount";
     $("#feeHead").textContent = feeLabel() + " (₹)";
+
+    unpaidBox();
+    const split = inv.type === "monthly" && t.net && t.paid <= t.net ? store.byMonth(inv) : [];
+    $("#splitBox").hidden = !split.length || (split.length < 2 && !(t.paid && t.balance));
+    $("#splitBox").innerHTML = $("#splitBox").hidden ? "" : SE.monthSplit(split);
 
     let why;
     if (!t.net) why = "Add a subject and fee to see the total.";
@@ -80,12 +86,13 @@
     else if (st.key === "overdue") why = `${inr(t.balance)} is unpaid and the due date has passed, so this will be a <b>${st.title}</b>.`;
     else if (t.paid) why = `${inr(t.paid)} of ${inr(t.net)} is paid. ${inr(t.balance)} is still due.`;
     else why = `Nothing is paid yet, so this will be a <b>${st.title}</b> for ${inr(t.net)}.`;
-    $("#docbox").innerHTML = `<div class="docbox-top"><span>This will be ${/^[AEIOU]/.test(st.title) ? "an" : "a"}</span><b>${st.title}</b><span class="tag ${st.tone}">${st.badge}</span></div><p>${why}</p><small>Chosen automatically from the amount already paid and the due date.</small>`;
+    $("#docbox").innerHTML = `<div class="docbox-top"><span>This will be ${/^[AEIOU]/.test(st.title) ? "an" : "a"}</span><b>${st.title}</b><span class="tag ${st.tone}">${st.badge}</span></div><p>${why}</p><small>Chosen automatically from the amount paid and the due date.</small>`;
 
     const kind = /Receipt/.test(st.title) ? "Receipt" : /Reminder/.test(st.title) ? "Reminder" : "Invoice";
     $("#btnGenText").textContent = (d.id ? "Update " : "Generate ") + kind;
-    $("#sumAmt").textContent = inr(inv.type === "admission" ? t.token : t.net);
-    $("#sumText").textContent = st.badge;
+    const part = inv.type === "monthly" && t.paid && t.balance;
+    $("#sumAmt").textContent = inr(inv.type === "admission" ? t.token : part ? t.balance : t.net);
+    $("#sumText").textContent = part ? `due of ${inr(t.net)}` : st.badge;
     if (document.body.dataset.view === "studio") $("#crumb").textContent = d.id ? inv.no : "New Invoice";
     $("#btnAddRow").disabled = d.rows.length >= SE.MAX_ROWS;
     studentHint();
@@ -119,7 +126,8 @@
     const parts = [];
     if (due.balance) parts.push(`${inr(due.balance)} balance on earlier bills`);
     if (due.months.length) parts.push(`not billed for ${SE.fmtMonths(due.months)}`);
-    el.innerHTML = `<b>Existing student.</b> ${parts.length ? "Pending: " + parts.join(", ") + "." : "No pending dues."}`;
+    const open = type() === "monthly" && !d.id && due.months.length && due.months.some(m => !d.rows.some(r => r.months.includes(m)));
+    el.innerHTML = `<b>Existing student.</b> ${parts.length ? "Pending: " + parts.join(", ") + "." : "No pending dues."}${open ? ` <button type="button" class="link-btn" data-pending>Select all pending months</button>` : ""}`;
   }
 
   // ---- Fee rows and month picker ----
@@ -130,6 +138,65 @@
     for (const c of store.coverage(id, d.id).values()) if (c.subject === subject) out.set(c.month, c);
     return out;
   }
+
+  // ---- "How many months not paid?" sets the months of every subject at once ----
+  const MOST = 24;
+  const count = () => Math.max(...d.rows.map(r => r.months.length));
+  // Months up to today that this student has not been billed for, or null for a subject new to them.
+  function pendingOf(subject) {
+    const cov = covered(subject), first = [...cov.keys()].sort()[0];
+    if (!first) return null;
+    const now = SE.thisMonth(), until = store.student(d.studentId).stopped[subject], end = until && until < now ? until : now, out = [];
+    for (let m = first; m <= end; m = SE.addMonths(m, 1)) if (!cov.has(m)) out.push(m);
+    return out;
+  }
+  // One more month: the month before the earliest one chosen, or a pending month of an existing student.
+  function addOne(r, ahead) {
+    const has = r.months, known = pendingOf(r.subject), cov = covered(r.subject);
+    let m;
+    if (ahead) { m = has.length ? SE.addMonths(has[has.length - 1], 1) : SE.thisMonth(); while (cov.has(m)) m = SE.addMonths(m, 1); }
+    else if (!known) m = has.length ? SE.addMonths(has[0], -1) : SE.thisMonth();
+    else {
+      const free = known.filter(x => !has.includes(x));
+      m = free.filter(x => x < has[0]).pop() || free[0];
+    }
+    if (m) r.months = has.concat(m).sort();
+    return !!m;
+  }
+  function setCount(n) {
+    n = Math.min(MOST, Math.max(1, n));
+    // Fewer months: coming months go first, from every subject together, then the oldest ones.
+    while (count() > n) {
+      const last = d.rows.map(r => r.months[r.months.length - 1] || "").sort().pop();
+      if (last > SE.thisMonth()) d.rows.forEach(r => { r.months = r.months.filter(m => m !== last); });
+      else d.rows.forEach(r => { r.months = r.months.slice(-n); });
+    }
+    while (count() < n) {
+      const moved = d.rows.filter(r => addOne(r)).length;
+      if (!moved) d.rows.forEach(r => addOne(r, true)); // nothing older is pending, so take the coming months
+    }
+    touched(); picker = null; drawRows(); refresh();
+  }
+  function unpaidBox() {
+    const box = $("#unpaidBox"), n = count(), sel = $("#unpaidNo");
+    box.hidden = type() === "admission";
+    sel.innerHTML = Array.from({ length: Math.max(MOST, n) }, (_, i) => `<option value="${i + 1}">${i + 1} month${i ? "s" : ""}</option>`).join("");
+    sel.value = n || "";
+    $("#unpaidLess").disabled = n < 2;
+    $("#unpaidMore").disabled = n >= MOST;
+    const all = d.rows.map(r => SE.fmtMonths(r.months) || "no month"), same = all.every(x => x === all[0]);
+    $("#unpaidText").textContent = same ? (n ? all[0] : "Choose the months") : d.rows.map((r, i) => `${r.subject || "Subject " + (i + 1)}: ${all[i]}`).join(" • ");
+  }
+  // Handled before the form's own input listener, which would redraw this list first.
+  $("#unpaidNo").addEventListener("input", e => { e.stopPropagation(); setCount(+e.target.value); });
+  $("#unpaidLess").onclick = () => setCount(count() - 1);
+  $("#unpaidMore").onclick = () => setCount(count() + 1);
+  $("#studentHint").addEventListener("click", e => {
+    if (!e.target.closest("[data-pending]")) return;
+    const add = store.subjectsOf(store.student(d.studentId)).map(x => row({ subject: x.subject, fee: x.fee, months: pendingOf(x.subject) || [] })).filter(r => r.months.length);
+    d.rows = add.concat(d.rows.filter(r => r.subject && !add.some(a => a.subject === r.subject))).slice(0, SE.MAX_ROWS);
+    touched(); picker = null; drawRows(); refresh();
+  });
 
   function pickerHtml(i) {
     const r = d.rows[i], cov = covered(r.subject);
@@ -326,6 +393,12 @@
     const b = e.target.closest("[data-pay]");
     if (!b) return;
     d.payMode = b.dataset.pay;
+    if (d.payMode === "part") {
+      // Keep an amount that is already partial; otherwise ask for it.
+      const t = store.totals(build());
+      if (!t.paid || t.paid >= t.net) f.paid.value = "";
+      f.paid.focus();
+    }
     unmark($('[data-field="paid"]'));
     d.dirty = true;
     refresh();
@@ -378,6 +451,7 @@
     const disc = f.discount.value.trim() ? SE.num(f.discount.value) : 0, paid = f.paid.value.trim() ? SE.num(f.paid.value) : 0;
     if (!(disc >= 0 && disc <= 100)) bad("discount", "Enter a discount from 0 to 100.");
     if (!(paid >= 0)) bad("paid", "Enter the amount in rupees.");
+    else if (d.payMode === "part" && !paid) bad("paid", "Enter the amount received.");
     else if (t.gross && Math.round(paid) > t.net) bad("paid", `This is more than the total of ${inr(t.net)}.`);
 
     const first = $("[aria-invalid]", form);

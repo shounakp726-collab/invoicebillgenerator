@@ -24,8 +24,10 @@
     } else if (!t.balance) {
       lines.push(`We have received the tuition fee for ${who(s)}.`, "", `Month: ${months}`, `Subjects: ${subjects(inv)}`, `Amount paid: *${inr(t.paid)}*`, `Receipt No: ${inv.no}`, `Date: ${SE.fmtDate(inv.date)}`);
     } else {
-      const unpaid = SE.fmtMonths(store.allocate(inv).filter(c => !store.isPaid(c)).map(c => c.month));
-      lines.push(`The tuition fee for ${who(s)} is unpaid for *${unpaid}*.`, "", `Subjects: ${subjects(inv)}`);
+      const split = store.byMonth(inv);
+      lines.push(`The tuition fee for ${who(s)} is ${split.length < 2 && t.paid ? "partly paid" : "unpaid"} for *${SE.fmtMonths(split.filter(x => x.due).map(x => x.month))}*.`, "");
+      if (split.length > 1) lines.push(...split.map(x => `• ${SE.fmtMonth(x.month, true)}: ${!x.due ? "Paid" : x.paid ? `${inr(x.paid)} paid, ${inr(x.due)} due` : `${inr(x.due)} due`}`), "");
+      lines.push(`Subjects: ${subjects(inv)}`);
       if (t.paid) lines.push(`Paid: ${inr(t.paid)} of ${inr(t.net)}`);
       lines.push(`Amount due: *${inr(t.balance)}*`, `${st.key === "overdue" ? "Was due on" : "Due date"}: ${SE.fmtDate(inv.due)}`, `Invoice No: ${inv.no}`, "", st.key === "overdue" ? "Kindly pay at the earliest." : "Kindly pay by the due date.");
     }

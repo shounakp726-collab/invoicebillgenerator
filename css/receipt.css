@@ -59,6 +59,14 @@
 .rc-chip.warn { background: #fdecc8; color: #7a4d00; }
 .rc-chip.bad { background: #fbe4e1; color: #b3261e; }
 
+.rc-months { margin-top: 16px; }
+.rc-months > div { display: flex; flex-wrap: wrap; margin: 7px -8px 0 0; }
+.rc-months section { width: 114px; margin: 0 7px 7px 0; border: 1px solid #e6dccb; background: #fffdf9; border-radius: 9px; padding: 8px 10px; }
+.rc-months b { display: block; font-weight: 600; }
+.rc-months .rc-chip { margin: 3px 0 4px; }
+.rc-months section p { font-size: 11.500px; font-weight: 600; }
+.rc-months small { display: block; font-size: 10px; color: #6d5d52; }
+
 .rc-lower { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 18px; }
 .rc-words { width: 390px; }
 .rc-quote { border-left: 2px solid #c98a1b; padding: 5px 0 5px 15px; }

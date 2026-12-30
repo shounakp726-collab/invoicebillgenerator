@@ -35,6 +35,7 @@
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7.500-7 7.500-12.500a7.500 7.500 0 0 0-15 0C4.500 15 12 22 12 22z"/><circle cx="12" cy="9.500" r="2.700"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 4.500 7 4 2 4v15c5 0 8 .5 10 2.500 2-2 5-2.500 10-2.500V4c-5 0-8 .5-10 2.500zm0 0v15"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1.500 1.500 0 0 1 1.500-1.500h5A1.500 1.500 0 0 1 16 4v2M5.500 6l1 14A1.500 1.500 0 0 0 8 21.500h8a1.500 1.500 0 0 0 1.500-1.500l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
     <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4.500" width="20" height="15" rx="2"/><path d="M2 9.500h20M6 15h4"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.500 2.500H4A1.500 1.500 0 0 0 2.500 4v8.500l9 9 10-10zM7.500 7.500v.01"/></symbol>
@@ -140,6 +141,10 @@
       <section class="card">
         <h2 class="card-head"><svg class="i"><use href="#i-book"/></svg>Fee Particulars</h2>
         <div class="card-body">
+          <div class="unpaid" id="unpaidBox" role="group" aria-labelledby="unpaidLabel">
+            <div><b id="unpaidLabel">How many months not paid?</b><p class="hint" id="unpaidText" aria-live="polite"></p></div>
+            <div class="stepper"><button type="button" class="nav-btn" id="unpaidLess" aria-label="One month less"><svg class="i"><use href="#i-minus"/></svg></button><div class="control select"><select class="input" id="unpaidNo" aria-labelledby="unpaidLabel"></select><svg class="i caret"><use href="#i-down"/></svg></div><button type="button" class="nav-btn" id="unpaidMore" aria-label="One month more"><svg class="i"><use href="#i-plus"/></svg></button></div>
+          </div>
           <div class="rows-head" aria-hidden="true"><span>Subject / Course</span><span class="num" id="feeHead">Monthly Fee (₹)</span><span>Month</span><span class="num">Amount (₹)</span><span></span></div>
           <div id="rows"></div>
           <button class="btn-add" type="button" id="btnAddRow"><svg class="i"><use href="#i-plus"/></svg>Add Another Subject</button>
@@ -154,14 +159,16 @@
             <div class="control"><svg class="i"><use href="#i-tag"/></svg><input class="input" id="fDiscount" name="discount" inputmode="decimal" placeholder="0"></div>
           </div>
           <div class="field half" data-field="paid">
-            <label for="fPaid">Amount Already Paid (₹)</label>
+            <label for="fPaid">Amount Paid (₹)</label>
             <div class="control"><svg class="i"><use href="#i-coins"/></svg><input class="input" id="fPaid" name="paid" inputmode="numeric" placeholder="0"></div>
           </div>
           <div class="quick span2" role="group" aria-label="Fill amount paid">
             <button type="button" class="chip" data-pay="none">Not paid</button>
+            <button type="button" class="chip" data-pay="part" id="chipPart">Part paid</button>
             <button type="button" class="chip" data-pay="token" id="chipToken">50% token</button>
             <button type="button" class="chip" data-pay="full">Full amount</button>
           </div>
+          <div class="span2" id="splitBox" hidden></div>
           <div class="docbox span2" id="docbox" aria-live="polite"></div>
         </div>
       </section>

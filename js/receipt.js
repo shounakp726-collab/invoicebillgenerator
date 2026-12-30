@@ -40,10 +40,19 @@
       return `Kindly pay ${inr(t.token - t.paid)} token money by ${due} to confirm the seat.`;
     }
     if (st.key === "paid") return `Payment received for ${m}.`;
-    if (st.key === "overdue" && t.paid) return `${inr(t.paid)} received for ${m}. The balance of ${inr(t.balance)} was due on ${due}.`;
+    const left = SE.fmtMonths(SE.store.byMonth(inv).filter(x => x.due).map(x => x.month), true);
+    if (st.key === "overdue" && t.paid) return `${inr(t.paid)} received. The balance of ${inr(t.balance)} for ${left} was due on ${due}.`;
     if (st.key === "overdue") return `${inr(t.balance)} for ${m} was due on ${due}. Kindly pay at the earliest.`;
-    if (st.key === "part") return `${inr(t.paid)} received for ${m}. Kindly pay the balance of ${inr(t.balance)} by ${due}.`;
+    if (st.key === "part") return `${inr(t.paid)} received. Kindly pay the balance of ${inr(t.balance)} for ${left} by ${due}.`;
     return `Kindly pay ${inr(t.balance)} for ${m} by ${due}.`;
+  }
+
+  // Month-wise boxes on a monthly bill that covers several months and is not fully paid.
+  function monthBoxes(inv, t) {
+    const list = inv.type === "monthly" && t.balance ? SE.store.byMonth(inv) : [];
+    if (list.length < 2) return "";
+    const chip = { paid: ["Paid", ""], part: ["Part paid", "warn"], due: ["Due", "bad"] };
+    return `<div class="rc-months"><p class="rc-label">Month-wise payment</p><div>${list.map(x => `<section><b>${SE.fmtMonth(x.month)}</b><span class="rc-chip ${chip[x.state][1]}">${chip[x.state][0]}</span><p>${x.due ? inr(x.due) + " due" : inr(x.net) + " paid"}</p>${x.state === "part" ? `<small>${inr(x.paid)} paid</small>` : ""}</section>`).join("")}</div></div>`;
   }
 
   const statusLine = (inv, t, st) =>
@@ -83,6 +92,7 @@
         </div>
         ${seatBanner(inv, t)}
         <table class="rc-table"><thead><tr><th class="c">S.No</th><th>Subject</th><th>Month</th><th class="r">${adm ? "Token money" : "Monthly fee"}</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+        ${monthBoxes(inv, t)}
         <div class="rc-lower">
           <div class="rc-words"><div class="rc-quote"><p class="rc-label">${t.seat ? "Amount paid in words" : adm ? "Token money in words" : "Invoice total in words"}</p><p>${SE.words(t.seat ? t.paid : adm ? t.token : t.net)}</p></div><p class="rc-note">${esc(note(inv, t, st))}</p></div>
           <div class="rc-totals">

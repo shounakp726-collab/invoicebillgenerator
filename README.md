@@ -8,6 +8,11 @@ Double-click `index.html`. To put it online, upload this whole folder to Netlify
 Once it is online, open the address on a phone and choose **Add to Home screen**. It then opens like an app, and
 works without internet after the first visit.
 
+## Unpaid months and part payment
+**How many months not paid?** fills in the months for every subject. **Part paid** takes the amount received and clears
+the oldest month first. The bill, the WhatsApp message and **Collect** all show the same month-by-month split
+(`store.byMonth`).
+
 ## Where the data lives
 Everything is saved in the browser you use, on that device only. Clearing browser data removes it, and another
 browser, device or web address starts empty. Use **Dashboard > Export Excel** regularly, and **Import Excel** to
