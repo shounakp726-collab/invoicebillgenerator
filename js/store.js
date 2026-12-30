@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const KEY = "se.invoiceStudio.v1";
+  const SPEND = "se.spending.v1"; // kept apart, so an older open copy of the app cannot wipe it
 
   const DEFAULTS = {
     phone: "8240559563",
@@ -60,6 +61,15 @@
     return { settings: cleanSettings(d.settings), students, invoices };
   }
 
+  const oneOf = (list, v) => list.find(x => norm(x) === norm(v)) || v;
+  function cleanExpense(x) {
+    let place = oneOf(SE.AD_PLACES, text(x.place, 40)), kind = oneOf(SE.SPEND_ON, text(x.kind, 40)) || (place ? "Ads" : "Other");
+    if (/^(ads?|adverts?|advertis(ing|ements?)|marketing)$/i.test(kind)) kind = "Ads";
+    if (/^(facebook|fb|instagram|insta|meta)( ads?)?$/i.test(place)) place = SE.AD_PLACES[0];
+    return { id: text(x.id, 40), date: x.date, kind, place: kind === "Ads" ? place || "Other" : "", details: text(x.details, 200), amount: SE.paise(x.amount), createdAt: Number(x.createdAt) || Date.now() };
+  }
+  const cleanExpenses = list => list.map(cleanExpense).filter(x => x.id && SE.isDate(x.date) && x.amount > 0);
+
   function load() {
     const raw = localStorage.getItem(KEY);
     return raw ? cleanDb(JSON.parse(raw)) : { settings: cleanSettings({}), students: [], invoices: [] };
@@ -72,16 +82,21 @@
       SE.db = { settings: cleanSettings({}), students: [], invoices: [] };
       SE.dbError = true;
     }
+    const spent = localStorage.getItem(SPEND);
+    try { SE.db.expenses = cleanExpenses(JSON.parse(spent || "[]")); }
+    catch (e) { localStorage.setItem(SPEND + ".damaged", spent); SE.db.expenses = []; SE.dbError = true; }
   }
   // Runs a change against the latest saved data; if saving fails the change is undone.
   function commit(change) {
     reload();
-    const before = JSON.stringify(SE.db);
+    const before = JSON.stringify(SE.db), saved = localStorage.getItem(KEY);
     try {
       const out = change(SE.db);
-      localStorage.setItem(KEY, JSON.stringify(SE.db));
+      localStorage.setItem(KEY, JSON.stringify(Object.assign({}, SE.db, { expenses: undefined })));
+      localStorage.setItem(SPEND, JSON.stringify(SE.db.expenses));
       return out;
     } catch (e) {
+      if (saved === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, saved);
       SE.db = JSON.parse(before);
       throw e;
     }
@@ -292,15 +307,37 @@
   }
   const prune = db => { db.students = db.students.filter(s => db.invoices.some(v => v.studentId === s.id)); };
 
+  // ---- Spending ----
+  // Money in and out for a month ("2026-12") or a year ("2026").
+  function cash(period) {
+    const inside = d => d.startsWith(period), sum = list => SE.paise(list.reduce((s, x) => s + x.amount, 0));
+    const list = SE.db.expenses.filter(x => inside(x.date)).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    const group = (rows, key) => [...new Set(rows.map(x => x[key]))].map(k => [k, sum(rows.filter(x => x[key] === k))]).sort((a, b) => b[1] - a[1]);
+    const adRows = list.filter(x => x.kind === "Ads"), rest = list.filter(x => x.kind !== "Ads");
+    const fees = sum(SE.db.invoices.flatMap(v => v.payments).filter(p => inside(p.date))), ads = sum(adRows), other = sum(rest);
+    return {
+      list, fees, ads, other, spent: SE.paise(ads + other), left: SE.paise(fees - ads - other), places: group(adRows, "place"), kinds: group(rest, "kind"),
+      seats: SE.db.invoices.filter(v => inside(v.date) && totals(v).seat).length
+    };
+  }
+  const saveExpense = x => commit(db => {
+    const old = db.expenses.findIndex(e => e.id === x.id);
+    const rec = cleanExpense(Object.assign({}, x, { id: x.id || SE.uid(), createdAt: old < 0 ? Date.now() : db.expenses[old].createdAt }));
+    if (old < 0) db.expenses.push(rec); else db.expenses[old] = rec;
+    return rec;
+  });
+
   SE.store = {
-    KEY, reload, commit, cleanInvoice, mergePayments, tokenOf, totals, status, allocate, byMonth, rowState, coverage, isPaid, invoicesOf, subjectsOf, monthOf, duesOf, duesByMonth, nextNo, findStudent, saveInvoice,
+    KEY, SPEND, cleanExpense, cash, saveExpense, reload, commit, cleanInvoice, mergePayments, tokenOf, totals, status, allocate, byMonth, rowState, coverage, isPaid, invoicesOf, subjectsOf, monthOf, duesOf, duesByMonth, nextNo, findStudent, saveInvoice,
     student: id => SE.db.students.find(s => s.id === id) || null,
     invoice: id => SE.db.invoices.find(v => v.id === id) || null,
     addPayment: (id, amount, date) => commit(db => { db.invoices.find(v => v.id === id).payments.push({ date, amount }); }),
     deleteInvoice: id => commit(db => { db.invoices = db.invoices.filter(v => v.id !== id); prune(db); }),
     setStopped: (id, stopped) => commit(db => { db.students.find(s => s.id === id).stopped = stopped; }),
     saveSettings: patch => commit(db => { db.settings = cleanSettings(Object.assign({}, db.settings, patch)); }),
-    replaceAll: data => { const d = cleanDb(data); commit(db => Object.assign(db, d)); }
+    expense: id => SE.db.expenses.find(x => x.id === id) || null,
+    deleteExpense: id => commit(db => { db.expenses = db.expenses.filter(x => x.id !== id); }),
+    replaceAll: data => { const d = Object.assign(cleanDb(data), { expenses: cleanExpenses(data.expenses) }); commit(db => Object.assign(db, d)); }
   };
   reload();
 })();

@@ -87,13 +87,7 @@
     return `<div class="collect"><dl class="facts"><dt>Total received</dt><dd class="big">${inr(total)}</dd>${sums}</dl><div>${SE.phone.matches ? rows : `<div class="scroll"><table class="table"><thead><tr><th>Date</th><th>Student</th><th>Invoice</th><th>For</th><th>Branch</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table></div>`}</div></div>`;
   }
 
-  // A quiet line that turns into a warning when the last Excel copy is old.
-  function backupLine() {
-    if (!SE.db.invoices.length) return "";
-    const last = Number(localStorage.getItem("se.lastExport")) || 0, days = Math.floor((Date.now() - last) / 864e5);
-    if (!last) return `<p class="backup warn">No Excel copy yet. Export one to keep your records safe.</p>`;
-    return `<p class="backup ${days > 7 ? "warn" : ""}">Last Excel export: ${days < 1 ? "today" : days === 1 ? "yesterday" : days + " days ago"}.${days > 7 ? " Export a new copy to stay safe." : ""}</p>`;
-  }
+  const backupLine = () => SE.db.invoices.length ? SE.backupLine(Number(localStorage.getItem("se.lastExport"))) : "";
 
   const none = (h, p, btn) => `<div class="empty"><h3>${h}</h3><p>${p}</p>${btn || ""}</div>`;
 

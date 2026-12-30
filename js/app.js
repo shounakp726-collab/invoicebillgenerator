@@ -4,22 +4,24 @@
   const { $, $$, esc } = SE;
 
   // ---- Pages ----
-  // #/new = form, #/bill = the finished bill (its own screen on phones), #/dashboard
+  // #/new = form, #/bill = the finished bill (its own screen on phones), #/dashboard, #/spending
+  const TITLES = { dashboard: "Dashboard", spending: "Spending" };
+  SE.redraw = () => { const v = document.body.dataset.view; if (v === "studio") SE.studio.sync(); else SE[v].draw(); };
   let shown = "";
   function route() {
-    const page = location.hash.startsWith("#/dashboard") ? "dashboard" : "studio", dash = page === "dashboard";
+    const page = location.hash.startsWith("#/dashboard") ? "dashboard" : location.hash.startsWith("#/spending") ? "spending" : "studio";
     const moved = shown !== page;
     shown = page;
     document.body.dataset.view = page;
     document.body.classList.toggle("show-bill", location.hash === "#/bill");
-    $("#studio").hidden = dash;
-    $("#dashboard").hidden = !dash;
-    $("#navDash").toggleAttribute("aria-current", dash);
-    $("#navNew").toggleAttribute("aria-current", !dash);
-    if (dash) { SE.dashboard.draw(); $("#crumb").textContent = "Dashboard"; }
+    for (const [id, nav] of [["studio", "#navNew"], ["dashboard", "#navDash"], ["spending", "#navSpend"]]) {
+      $("#" + id).hidden = page !== id;
+      $(nav).toggleAttribute("aria-current", page === id);
+    }
+    if (page !== "studio") { SE[page].draw(); $("#crumb").textContent = TITLES[page]; }
     else if (moved) SE.studio.sync();
     else SE.studio.fit();
-    document.title = (dash ? "Dashboard" : "Invoice Studio") + " | Sougata Sir's Edutorial";
+    document.title = (page === "studio" ? "Invoice Studio" : TITLES[page]) + " | Sougata Sir's Edutorial";
     if (moved || SE.phone.matches) scrollTo(0, 0);
   }
   const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
@@ -32,9 +34,9 @@
   $("#navNew").addEventListener("click", e => { e.preventDefault(); SE.studio.fresh(); go("#/new"); });
   // Keep a second open tab in step.
   window.addEventListener("storage", e => {
-    if (e.key !== SE.store.KEY) return;
+    if (e.key !== SE.store.KEY && e.key !== SE.store.SPEND) return;
     SE.store.reload();
-    if (document.body.dataset.view === "dashboard") SE.dashboard.draw(); else SE.studio.sync();
+    SE.redraw();
   });
 
   // ---- Help ----
@@ -44,7 +46,8 @@
       <h3>Monthly fees</h3><ul><li>Choose Monthly Fees and start typing a student's name to pick them.</li><li>Press the Month box to choose one or more months. Months already billed are marked.</li><li>The Dashboard shows every student's year. Click a month marked Due to collect it.</li></ul>
       <h3>Unpaid months and part payment</h3><ul><li>Set “How many months not paid?” and the months are filled in for every subject. Tap a Month box to change them yourself.</li><li>If only some money was given, press Part paid and type the amount. It clears the oldest month first.</li><li>For later payments, open Dashboard, then Invoices, and press Collect. Choose the months being paid, or type a part payment.</li></ul>
       <h3>WhatsApp</h3><ul><li>Generate a bill for an unpaid month and a message opens, ready for the parent. Read it, then press Open WhatsApp and Send.</li><li>Remind on the Dashboard lists every unpaid month of that student in one message.</li><li>Messages go from the WhatsApp account open on your phone or computer.</li></ul>
-      <h3>Excel</h3><ul><li>Export Excel on the Dashboard saves every invoice, fee and payment in one file.</li><li>Import Excel updates invoices with the same number and adds new ones. Invoices missing from the file are kept.</li><li>Fees are stored only in this browser, so export regularly and before clearing browser data.</li></ul>`);
+      <h3>Spending</h3><ul><li>Open Spending and press Add spending to record money spent on ads, rent, salary or anything else.</li><li>The top line shows fees received, money spent and what is left. Full year shows it month by month.</li><li>Export Excel there saves only the spending. Change it or add rows, then import it back.</li></ul>
+      <h3>Excel</h3><ul><li>Export Excel on the Dashboard saves every invoice, fee, payment and spending entry in one file.</li><li>Import Excel updates invoices with the same number and adds new ones. Anything missing from the file is kept.</li><li>Records are stored only in this browser, so export regularly and before clearing browser data.</li></ul>`);
   };
 
   // ---- Settings ----

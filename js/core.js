@@ -6,6 +6,8 @@ window.SE = window.SE || {};
   SE.SUBJECTS = ["Social Science", "English", "English Literature", "English Grammar", "History", "Geography", "Computer"];
   SE.CLASSES = Array.from({ length: 12 }, (_, i) => "Class " + (i + 1));
   SE.BOARDS = ["CBSE", "ICSE / ISC", "WBBSE / WBCHSE", "Other"];
+  SE.SPEND_ON = ["Ads", "Rent", "Salary", "Books and printing", "Electricity and internet", "Travel", "Other"];
+  SE.AD_PLACES = ["Facebook / Instagram", "Google", "YouTube", "WhatsApp", "Posters and banners", "Pamphlets", "Newspaper", "Other"];
   SE.MAX_ROWS = 8; // what still fits on one A4 page
 
   SE.phone = matchMedia("(max-width: 760px)");
@@ -22,6 +24,12 @@ window.SE = window.SE || {};
 
   // ---- Money (whole rupees) ----
   SE.inr = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
+  // Spending keeps paise, because ad bills often have them.
+  SE.paise = n => Math.round((Number(n) || 0) * 100) / 100;
+  SE.money = n => {
+    const x = SE.paise(n), d = Number.isInteger(x) ? 0 : 2;
+    return (x < 0 ? "−₹" : "₹") + Math.abs(x).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
   SE.num = v => {
     const n = Number(String(v == null ? "" : v).replace(/[,\s₹]/g, ""));
     return Number.isFinite(n) ? n : NaN;
@@ -81,6 +89,13 @@ window.SE = window.SE || {};
       const from = a.slice(0, 4) === b.slice(0, 4) ? (long ? MONTH : MON)[+a.slice(5) - 1] : SE.fmtMonth(a, long);
       return `${from} – ${SE.fmtMonth(b, long)}`;
     }).join(", ");
+  };
+
+  // A quiet line that turns into a warning when the last Excel copy is old.
+  SE.backupLine = last => {
+    if (!last) return `<p class="backup warn">No Excel copy yet. Export one to keep your records safe.</p>`;
+    const days = Math.floor((Date.now() - last) / 864e5);
+    return `<p class="backup ${days > 7 ? "warn" : ""}">Last Excel export: ${days < 1 ? "today" : days === 1 ? "yesterday" : days + " days ago"}.${days > 7 ? " Export a new copy to stay safe." : ""}</p>`;
   };
 
   // ---- Toasts and dialogs ----

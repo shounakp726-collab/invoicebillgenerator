@@ -38,9 +38,54 @@
     return ws;
   }
 
-  async function build() {
+  function notes(wb, lines) {
+    const help = wb.addWorksheet("How to edit");
+    help.getColumn(1).width = 110;
+    lines.forEach((t, i) => { const c = help.addRow([t]).getCell(1); c.alignment = { wrapText: true }; if (!i) c.font = { bold: true, size: 14 }; });
+  }
+
+  // The Spending sheet, and a month-by-month summary that follows any edit made in it.
+  function spendingSheets(wb) {
+    const money = "#,##0.00", all = SE.db.expenses.slice().sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+    sheet(wb, "Spending", [
+      { h: "Date", k: "date", w: 14, f: "dd-mm-yyyy" }, { h: "Spent On", k: "kind", w: 25, list: SE.SPEND_ON }, { h: "Ad Place", k: "place", w: 25, list: SE.AD_PLACES },
+      { h: "Details", k: "details", w: 46, f: "@", wrap: 1 }, { h: "Amount", k: "amount", w: 14, f: money }, { h: "Entry ID", k: "id", w: 18, f: "@" }
+    ], all.map(x => Object.assign({}, x, { date: toDate(x.date) })));
+
+    const months = [...new Set(all.map(x => x.date).concat(SE.db.invoices.flatMap(v => v.payments.map(p => p.date))).map(d => d.slice(0, 7)))].sort();
+    if (!months.length) return;
+    const rows = months.map((m, i) => {
+      const c = store.cash(m), r = i + 2, inMonth = `Spending!A:A,">="&A${r},Spending!A:A,"<"&EDATE(A${r},1)`;
+      return {
+        month: toDate(m + "-01"), fees: c.fees,
+        ads: { formula: `SUMIFS(Spending!E:E,Spending!B:B,"Ads",${inMonth})`, result: c.ads },
+        other: { formula: `SUMIFS(Spending!E:E,${inMonth})-C${r}`, result: c.other },
+        spent: { formula: `C${r}+D${r}`, result: c.spent }, left: { formula: `B${r}-E${r}`, result: c.left }
+      };
+    });
+    const total = { month: "Total" }, all12 = store.cash(""), end = rows.length + 1;
+    ["fees", "ads", "other", "spent", "left"].forEach((k, i) => { const col = "BCDEF"[i]; total[k] = { formula: `SUM(${col}2:${col}${end})`, result: all12[k] }; });
+    const ws = sheet(wb, "Monthly Summary", [
+      { h: "Month", k: "month", w: 14, f: "mmm yyyy", auto: 1 }, { h: "Fees Received", k: "fees", w: 16, f: money, auto: 1 }, { h: "Ads", k: "ads", w: 14, f: money, auto: 1 },
+      { h: "Other Spending", k: "other", w: 17, f: money, auto: 1 }, { h: "Total Spent", k: "spent", w: 14, f: money, auto: 1 }, { h: "Left", k: "left", w: 14, f: money, auto: 1 }
+    ], rows.concat(total));
+    ws.getRow(end + 1).eachCell(c => { c.font = { bold: true }; });
+  }
+
+  async function build(only) {
     const ExcelJS = await library();
     const wb = new ExcelJS.Workbook();
+    if (only === "spending") {
+      spendingSheets(wb);
+      notes(wb, ["How to edit this file and import it back",
+        "1. Add, change or correct rows in the Spending sheet. Date and Amount are always needed.",
+        "2. For a new row, leave Entry ID empty. Keep the Entry ID of old rows, so they are updated and not added again.",
+        "3. Ad Place is only for rows where Spent On is Ads.",
+        "4. Monthly Summary is calculated from the Spending sheet. Do not type in it.",
+        "5. Save as .xlsx, then press Import Excel on the Spending page.",
+        "6. Deleting a row here does not delete it in the app. Delete it on the Spending page."]);
+      return wb;
+    }
     const all = SE.db.invoices.slice().sort((a, b) => a.createdAt - b.createdAt);
     const money = "#,##0", date = "dd-mm-yyyy", text = "@";
 
@@ -82,31 +127,30 @@
       { h: "Phone", k: "phone", w: 15, f: text, auto: 1 }, { h: "Pending Dues", k: "due", w: 14, f: money, auto: 1 }, { h: "Subjects Left", k: "left", w: 44, f: text, wrap: 1 }
     ], SE.db.students.map(s => ({ id: s.id, name: s.name, class: s.class, branch: s.branch, phone: s.phone, due: store.duesOf(s).total, left: Object.entries(s.stopped).map(([k, m]) => `${k}: ${SE.fmtMonth(m)}`).join("; ") })));
 
-    const help = wb.addWorksheet("How to edit");
-    help.getColumn(1).width = 110;
-    ["How to edit this file and import it back",
+    spendingSheets(wb);
+    notes(wb, ["How to edit this file and import it back",
       "1. Dark brown columns can be edited. Light brown columns are calculated, or shown only for information.",
       "2. To record a payment, add a row in the Payments sheet: invoice number, date, amount.",
       "3. To add an invoice, add a row in Invoices and at least one row with the same number in Fee Items. Leave Student ID empty for a new student.",
       "4. Write months like: Oct 2026, Nov 2026, Dec 2026. For admissions, Monthly Fee here is the full fee, not the token money.",
       "5. Subjects Left stops a subject being counted as due, for example: English: Nov 2026",
       "6. Save as .xlsx, then press Import Excel on the Dashboard. The same invoice number is updated and a new number is added.",
-      "7. Deleting a row here does not delete the invoice in the app. Delete it from the Dashboard."
-    ].forEach((t, i) => { const c = help.addRow([t]).getCell(1); c.alignment = { wrapText: true }; if (!i) c.font = { bold: true, size: 14 }; });
+      "7. Deleting a row here does not delete it in the app. Delete it there.",
+      "8. To add spending, add a row in the Spending sheet and leave Entry ID empty."]);
     return wb;
   }
 
-  async function save(btn) {
+  async function save(btn, only) {
     btn.disabled = true;
     try {
-      const buf = await (await build()).xlsx.writeBuffer();
+      const buf = await (await build(only)).xlsx.writeBuffer();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-      a.download = `edutorial-fees-${SE.today()}.xlsx`;
+      a.download = `edutorial-${only || "fees"}-${SE.today()}.xlsx`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      localStorage.setItem("se.lastExport", Date.now());
-      SE.dashboard.draw();
+      localStorage.setItem(only ? "se.lastSpendExport" : "se.lastExport", Date.now());
+      SE.redraw();
       SE.toast("Excel file exported");
     } catch (e) { console.error(e); SE.toast("The Excel file could not be made.", true); }
     btn.disabled = false;
@@ -144,7 +188,9 @@
 
   // Rows as objects keyed by lower-case heading, so columns may be moved around.
   function rowsOf(wb, name) {
-    const ws = wb.worksheets.find(w => norm(w.name) === norm(name));
+    return rowsIn(wb.worksheets.find(w => norm(w.name) === norm(name)));
+  }
+  function rowsIn(ws) {
     if (!ws) return null;
     const heads = [];
     ws.getRow(1).eachCell((c, i) => { heads[i] = norm(plain(c.value)); });
@@ -164,13 +210,47 @@
     return out;
   }
 
+  // The Spending sheet, or the first sheet of someone's own list if it has Date and Amount columns.
+  function spendingRows(wb) {
+    const named = rowsOf(wb, "Spending");
+    if (named || rowsOf(wb, "Invoices") || rowsOf(wb, "Fee Items")) return named;
+    const heads = [];
+    if (wb.worksheets[0]) wb.worksheets[0].getRow(1).eachCell(c => heads.push(norm(plain(c.value))));
+    return heads.includes("date") && heads.includes("amount") ? rowsIn(wb.worksheets[0]) : null;
+  }
+
+  function planSpending(rows, db, bad) {
+    const out = { added: 0, changed: 0, same: 0, latest: "" }, taken = new Set(), ids = new Set();
+    const key = x => JSON.stringify([x.date, x.kind, x.place, x.details, x.amount]);
+    const id = r => str(r["entry id"]);
+    // Rows with an ID first, so a new row that looks the same as an old one is still added.
+    for (const r of rows.filter(id).concat(rows.filter(x => !id(x)))) {
+      const date = readDate(r.date), amount = SE.paise(SE.num(r.amount));
+      if (!date) bad("Spending", r, "Date is not valid. Use day-month-year.");
+      if (!(amount > 0)) bad("Spending", r, "Amount must be more than 0.");
+      if (id(r) && ids.has(id(r))) bad("Spending", r, "this Entry ID is used twice. Leave it empty for a new row.");
+      ids.add(id(r));
+      if (!date || !(amount > 0)) continue;
+      const rec = store.cleanExpense({ id: id(r) || SE.uid(), date, amount, kind: str(r["spent on"]), place: str(r["ad place"]), details: str(r.details), createdAt: Date.now() + out.added });
+      const old = id(r) ? db.expenses.find(x => x.id === id(r)) : db.expenses.find(x => !taken.has(x.id) && key(x) === key(rec));
+      taken.add(old ? old.id : rec.id);
+      if (old && key(old) === key(rec)) { out.same++; continue; }
+      if (old) { out.changed++; Object.assign(old, rec, { id: old.id, createdAt: old.createdAt }); }
+      else { out.added++; db.expenses.push(rec); }
+      if (date > out.latest) out.latest = date;
+    }
+    return out;
+  }
+
   // Works out the result of an import without saving anything.
   function plan(wb) {
     const errors = [], bad = (sheetName, r, msg) => errors.push(`${sheetName}, row ${r._row}: ${msg}`);
-    const inv = rowsOf(wb, "Invoices"), items = rowsOf(wb, "Fee Items"), pays = rowsOf(wb, "Payments") || [], studs = rowsOf(wb, "Students") || [];
-    if (!inv || !items) return { errors: ["This file does not have the Invoices and Fee Items sheets. Use a file made with Export Excel."] };
+    const inv = rowsOf(wb, "Invoices"), items = rowsOf(wb, "Fee Items"), pays = rowsOf(wb, "Payments") || [], studs = rowsOf(wb, "Students") || [], spent = spendingRows(wb);
+    if (inv ? !items : items || !spent) return { errors: ["This file does not have the right sheets. Use a file made with Export Excel, or a list with Date and Amount columns."] };
 
     const db = JSON.parse(JSON.stringify(SE.db));
+    const spending = planSpending(spent || [], db, bad);
+    if (!inv) return { errors, added: 0, changed: 0, same: 0, spending, db };
     const byNo = new Map(db.invoices.map(v => [norm(v.no), v]));
     const inFile = new Map();
     for (const r of inv) {
@@ -266,15 +346,17 @@
       if (seen.has(k)) errors.push(`${v.student.name}: ${it.subject} for ${SE.fmtMonth(m)} is billed twice (${seen.get(k)} and ${v.no}).`);
       else seen.set(k, v.no);
     }
-    return { errors, added, changed, same, leftChanged, kept: SE.db.invoices.length - changed - same, db };
+    return { errors, invoices: true, added, changed, same, leftChanged, spending, kept: SE.db.invoices.length - changed - same, db };
   }
 
   function apply(p) {
     try { store.replaceAll(p.db); } catch (e) { return SE.toast("The import could not be saved: " + e.message, true); }
     SE.dbError = false;
     SE.studio.sync();
-    SE.dashboard.draw();
-    SE.toast(`Excel imported: ${p.added} added, ${p.changed} updated`);
+    const s = p.spending, spent = s.added + s.changed;
+    // Go to the month that was just imported, so the entries are on screen.
+    if (spent && document.body.dataset.view === "spending") SE.spending.show(s.latest); else SE.redraw();
+    SE.toast("Excel imported: " + [p.added || p.changed || !spent ? `invoices ${p.added} added, ${p.changed} updated` : "", spent ? `spending ${s.added} added, ${s.changed} updated` : ""].filter(Boolean).join("; "));
   }
 
   async function open(file) {
@@ -288,10 +370,11 @@
       SE.dialog("Nothing was imported", `<p>Fix ${p.errors.length === 1 ? "this" : "these"} in the Excel file and import it again.</p><ul>${p.errors.slice(0, 10).map(e => `<li>${esc(e)}</li>`).join("")}</ul>${p.errors.length > 10 ? `<p class="hint">And ${p.errors.length - 10} more.</p>` : ""}<div class="dlg-foot"><button type="button" class="btn btn-sm" data-close>Close</button></div>`);
       return;
     }
-    if (!p.added && !p.changed && !p.leftChanged) return SE.toast("Everything in this file is already up to date");
-    if (!p.changed && !p.leftChanged) return apply(p);
-    // Existing bills will be overwritten, so show the numbers first.
-    const dlg = SE.dialog("Update from Excel?", `<dl class="facts" style="margin:0"><dt>New invoices</dt><dd>${p.added}</dd><dt>Invoices to update</dt><dd>${p.changed}</dd><dt>No change</dt><dd>${p.same}</dd><dt>Not in the file (kept)</dt><dd>${p.kept}</dd></dl>${p.leftChanged ? "<p>Subjects marked as left will also be updated.</p>" : ""}<p class="hint">Updated invoices will take the details and payments from the Excel file.</p><div class="dlg-foot"><button type="button" class="btn btn-sm" data-close>Cancel</button><button type="button" class="btn btn-sm btn-gold" data-yes>Update now</button></div>`);
+    const s = p.spending;
+    if (!p.added && !p.changed && !p.leftChanged && !s.added && !s.changed) return SE.toast("Everything in this file is already up to date");
+    if (!p.changed && !p.leftChanged && !s.changed) return apply(p);
+    // Existing records will be overwritten, so show the numbers first.
+    const dlg = SE.dialog("Update from Excel?", `<dl class="facts" style="margin:0">${p.invoices ? `<dt>New invoices</dt><dd>${p.added}</dd><dt>Invoices to update</dt><dd>${p.changed}</dd><dt>Invoices with no change</dt><dd>${p.same}</dd><dt>Invoices not in the file (kept)</dt><dd>${p.kept}</dd>` : ""}${s.added || s.changed || !p.invoices ? `<dt>New spending entries</dt><dd>${s.added}</dd><dt>Spending entries to update</dt><dd>${s.changed}</dd>` : ""}</dl>${p.leftChanged ? "<p>Subjects marked as left will also be updated.</p>" : ""}<p class="hint">Whatever is updated will take its details from the Excel file.</p><div class="dlg-foot"><button type="button" class="btn btn-sm" data-close>Cancel</button><button type="button" class="btn btn-sm btn-gold" data-yes>Update now</button></div>`);
     dlg.querySelector("[data-yes]").onclick = () => { dlg.close(); apply(p); };
   }
 
